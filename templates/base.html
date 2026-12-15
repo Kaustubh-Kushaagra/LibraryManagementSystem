@@ -81,11 +81,6 @@
     </a>
 </li>
 
-{% endif %}
-
-
-
-
 <li class="nav-item">
     <a class="nav-link" href="{% url 'import_home' %}">
         📥 Import Books
@@ -97,6 +92,9 @@
         ⚙ Administration
     </a>
 </li>
+
+{% endif %}
+
 {% if user.role == "head_librarian" %}
 
 <li class="nav-item">
