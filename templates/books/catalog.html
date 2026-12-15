@@ -211,7 +211,7 @@ Library Catalog
 
                 <a
                     class="page-link"
-                    href="?page={{ books.previous_page_number }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}"
+                    href="?page={{ books.previous_page_number }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}&status={{ request.GET.status }}"
                 >
 
                     ← Previous
@@ -254,7 +254,7 @@ Library Catalog
 
                         <a
                             class="page-link"
-                            href="?page={{ num }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}"
+                            href="?page={{ num }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}&status={{ request.GET.status }}"
                         >
 
                             {{ num }}
@@ -273,7 +273,7 @@ Library Catalog
 
                 <a
                     class="page-link"
-                    href="?page={{ books.next_page_number }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}"
+                    href="?page={{ books.next_page_number }}&sort={{ current_sort }}&page_size={{ page_size }}&query={{ request.GET.query }}&status={{ request.GET.status }}"
                 >
 
                     Next →

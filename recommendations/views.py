@@ -27,7 +27,7 @@ def recommend_book(request):
             User = get_user_model()
 
             librarians = User.objects.filter(
-                role="librarian"
+                role__in=["head_librarian", "library_helper"]
             )
 
             for librarian in librarians:

@@ -15,6 +15,7 @@ from recommendations.models import BookRecommendation
 import secrets
 import string
 from django.contrib.auth.hashers import make_password
+from .decorators import library_helper_required
 
 
 def generate_temp_password(length=10):
@@ -267,6 +268,7 @@ def dashboard(request):
 
 
 @login_required
+@library_helper_required
 def member_list(request):
 
     User = get_user_model()
@@ -309,6 +311,7 @@ def member_list(request):
 
 
 @login_required
+@library_helper_required
 def member_detail(request, user_id):
 
     User = get_user_model()
@@ -382,6 +385,7 @@ def member_detail(request, user_id):
     )
 
 @login_required
+@library_helper_required
 def toggle_member_status(request, user_id):
 
     User = get_user_model()
@@ -441,6 +445,7 @@ def toggle_member_status(request, user_id):
 
 
 @login_required
+@library_helper_required
 def reset_member_password(request, user_id):
 
     User = get_user_model()
@@ -488,6 +493,7 @@ def reset_member_password(request, user_id):
     )
 
 @login_required
+@library_helper_required
 def password_reset_success(request):
 
     temporary_password = request.session.get("temp_password")

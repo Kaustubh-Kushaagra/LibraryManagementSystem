@@ -242,11 +242,6 @@ def confirm_collection(request, request_id):
 @login_required
 @library_helper_required
 def reject_request(request, pk):
-
-    if request.user.role != "librarian":
-        messages.error(request, "Permission denied.")
-        return redirect("dashboard")
-
     book_request = get_object_or_404(
         BookRequest,
         pk=pk,

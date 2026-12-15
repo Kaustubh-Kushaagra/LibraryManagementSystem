@@ -164,7 +164,11 @@ def manage_transactions(request):
         .select_related("book", "member")
         .order_by("-issued_at")
     )
-
+    if request.GET.get("filter") == "overdue":
+        transactions = transactions.filter(
+            status=Transaction.ISSUED,
+            due_date__lt=timezone.localdate(),
+        )
     return render(
         request,
         "transactions/manage_transactions.html",
@@ -196,7 +200,7 @@ def request_return(request, transaction_id):
     transaction.return_requested_at = timezone.now()
     transaction.save()
 
-    librarians = User.objects.filter(role=User.LIBRARIAN)
+    librarians = User.objects.filter(role__in=[User.HEAD_LIBRARIAN, User.LIBRARY_HELPER])
 
     for librarian in librarians:
 

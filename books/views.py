@@ -161,6 +161,12 @@ def catalog(request):
 
     books = filter_books(books, query)
 
+    status = request.GET.get("status")
+    if status:
+        books = books.filter(status=status)
+
+    sort = request.GET.get("sort", "title")
+
 
     sort = request.GET.get("sort", "title")
     allowed_sizes = [10, 25, 50, 100]
