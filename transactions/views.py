@@ -43,6 +43,7 @@ def issue_book(request, accession_number):
 
             transaction.book = book
             transaction.status = Transaction.ISSUED
+            transaction.issued_at = timezone.now()
 
             transaction.save()
 
@@ -88,13 +89,21 @@ def return_book(request, transaction_id):
         id=transaction_id,
         status=Transaction.ISSUED,
     )
-
     transaction.status = Transaction.RETURNED
     transaction.returned_at = timezone.now()
+    transaction.return_status = Transaction.RETURN_NONE
     transaction.save()
 
     book = transaction.book
     book.status = "Available"
+    book.save()
+
+    create_notification(
+        user=transaction.member,
+        title="📚 Book Returned",
+        message=f"Your return of '{book.title}' has been recorded.",
+        link=reverse("my_books"),
+    )    
     book.save()
 
     log_action(

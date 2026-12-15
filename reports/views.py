@@ -282,7 +282,10 @@ def export_issued_books_excel(request):
             or transaction.member.username
         )
         worksheet.cell(row=row, column=4).value = transaction.member.employee_id
-        worksheet.cell(row=row, column=5).value = transaction.issued_at.strftime("%d-%m-%Y")
+        worksheet.cell(row=row, column=5).value = (
+            transaction.issued_at.strftime("%d-%m-%Y")
+            if transaction.issued_at else ""
+        )
         worksheet.cell(row=row, column=6).value = transaction.due_date.strftime("%d-%m-%Y")
         worksheet.cell(row=row, column=7).value = transaction.status
 
@@ -382,7 +385,10 @@ def export_overdue_books_excel(request):
             or transaction.member.username
         )
         worksheet.cell(row=row, column=4).value = transaction.member.employee_id
-        worksheet.cell(row=row, column=5).value = transaction.issued_at.strftime("%d-%m-%Y")
+        worksheet.cell(row=row, column=5).value = (
+            transaction.issued_at.strftime("%d-%m-%Y")
+            if transaction.issued_at else ""
+        )
         worksheet.cell(row=row, column=6).value = transaction.due_date.strftime("%d-%m-%Y")
         worksheet.cell(row=row, column=7).value = overdue_days
         worksheet.cell(row=row, column=8).value = "Overdue"
