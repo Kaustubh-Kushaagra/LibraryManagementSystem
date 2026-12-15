@@ -183,7 +183,8 @@ EMAIL_TIMEOUT = 10
 
 # Public address of the site, used for links inside emails
 SITE_URL = os.environ.get("SITE_URL", "https://kk02.pythonanywhere.com")
-
+# One address that receives "new book request" emails (not every staff member)
+LIBRARY_NOTIFY_EMAIL = os.environ.get("LIBRARY_NOTIFY_EMAIL", "")
 DEFAULT_FROM_EMAIL = f"MVTC Library <{EMAIL_HOST_USER}>"
 
 BACKUP_DIR = BASE_DIR / "backups"

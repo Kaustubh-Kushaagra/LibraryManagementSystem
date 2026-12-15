@@ -238,7 +238,8 @@
 
                 <a
                     href="{% url 'request_book' book.accession_number %}"
-                    class="btn btn-primary">
+                    class="btn btn-primary"
+                    onclick="this.classList.add('disabled'); this.textContent='Sending request...';"></a>>
 
                     📚 Request Book
 

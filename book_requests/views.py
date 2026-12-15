@@ -11,7 +11,7 @@ from datetime import timedelta
 from transactions.models import Transaction
 from audit.utils import log_action
 from django.contrib.auth import get_user_model
-from notifications.helpers import create_notification
+from notifications.helpers import create_notification, email_library_staff
 from django.urls import reverse
 
 
@@ -65,26 +65,29 @@ def request_book(request, accession_number):
         ]
     )
 
+        request_title = "📩 New Book Request"
+    request_message = (
+        f"{request.user.get_full_name() or request.user.username} "
+        f"requested '{book.title}'."
+    )
+
+    # In-app notification for every staff member, but no email each
     for librarian in librarians:
 
         create_notification(
             user=librarian,
-            title="📩 New Book Request",
-            message=(
-                f"{request.user.get_full_name() or request.user.username} "
-                f"requested '{book.title}'."
-            ),
+            title=request_title,
+            message=request_message,
             link=reverse("pending_requests"),
+            send_email=False,
         )
 
-    messages.success(
-        request,
-        "Your request has been sent to the librarian.",
-    )
-
-    return redirect(
-        "book_detail",
-        accession_number=accession_number,
+    # One email only, to the single library address
+    email_library_staff(
+        user=librarians.first() or request.user,
+        title=request_title,
+        message=request_message,
+        link=reverse("pending_requests"),
     )
 
 
