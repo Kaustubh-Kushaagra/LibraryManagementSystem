@@ -179,6 +179,11 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 
+EMAIL_TIMEOUT = 10
+
+# Public address of the site, used for links inside emails
+SITE_URL = os.environ.get("SITE_URL", "https://kk02.pythonanywhere.com")
+
 DEFAULT_FROM_EMAIL = f"MVTC Library <{EMAIL_HOST_USER}>"
 
 BACKUP_DIR = BASE_DIR / "backups"
