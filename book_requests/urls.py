@@ -22,6 +22,12 @@ urlpatterns = [
     ),
 
     path(
+        "issue-now/<int:request_id>/",
+        views.issue_now,
+        name="issue_now",
+    ),
+
+    path(
         "confirm/<int:request_id>/",
         views.confirm_collection,
         name="confirm_collection",
