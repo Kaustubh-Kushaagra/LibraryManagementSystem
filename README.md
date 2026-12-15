@@ -1,729 +1,248 @@
 # 📚 MVTC Library Management System
 
-> A modern, role-based Library Management System built with Django to streamline library operations, book circulation, member management, notifications, reporting, and analytics.
+A role-based Library Management System built with Django for the library at SCCL's Mines Vocational Training Center (MVTC), Naini Area. It covers the full book circulation cycle (request, approval, pickup, issue and return), member management, notifications, reports, audit logging and database backups.
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Django](https://img.shields.io/badge/Django-Framework-darkgreen?logo=django)
+![Django](https://img.shields.io/badge/Django-6.0-darkgreen?logo=django)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple?logo=bootstrap)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-blue?logo=sqlite)
-![PythonAnywhere](https://img.shields.io/badge/Hosted%20on-PythonAnywhere-orange)
+
+**Live site:** https://kk02.pythonanywhere.com
 
 ---
 
-## 📖 Overview
+## Table of Contents
 
-The **MVTC Library Management System** is a production-style web application developed using **Django** to digitize and automate the complete workflow of a library.
-
-Unlike a traditional CRUD-based library application, this project focuses on real-world circulation workflows including **book requests, pending pickups, issue management, return approvals, notifications, audit logging, analytics, and role-based access control**.
-
-The system provides dedicated dashboards and permissions for **Head Librarians**, **Library Helpers**, and **Members**, ensuring secure and efficient management of library resources.
-
----
-
-# ✨ Highlights
-
-- 🔐 Role-Based Authentication
-- 👥 Three-Level Permission System
-- 📚 Complete Book Circulation Workflow
-- 📦 Pending Pickup Management
-- 🔔 Notification Center
-- ⚡ AJAX Live Book Search
-- 🌗 Dark / Light Theme
-- 📥 Excel Book Import
-- 📈 Dashboard Analytics
-- 📊 Reports
-- 📝 Audit Logging
-- 📖 Book Recommendation System
-- 📱 Responsive Interface
-- 🚀 Deployed on PythonAnywhere
+- [Features](#features)
+- [User Roles and Permissions](#user-roles-and-permissions)
+- [Book Circulation Workflow](#book-circulation-workflow)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Local Setup](#local-setup)
+- [Environment Variables](#environment-variables)
+- [Deploying to PythonAnywhere](#deploying-to-pythonanywhere)
+- [Security Notes](#security-notes)
+- [Known Limitations and Future Work](#known-limitations-and-future-work)
+- [Author](#author)
 
 ---
 
-# 📑 Table of Contents
+## Features
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [System Architecture](#-system-architecture)
-- [User Roles](#-user-roles)
-- [Book Circulation Workflow](#-book-circulation-workflow)
-- [Technology Stack](#-technology-stack)
-- [Project Structure](#-project-structure)
-- [Installation](#-installation)
-- [Environment Variables](#-environment-variables)
-- [Deployment](#-deployment)
-- [Screenshots](#-screenshots)
-- [Future Enhancements](#-future-enhancements)
-- [Author](#-author)
+**Circulation**
+- Members request books; staff approve or reject; approved books wait for pickup
+- Staff confirm collection, which creates the issue record and marks the book as Issued
+- Members can request a return, **or staff can return a book directly** when the member brings it to the desk without using the app
+- Returning a book clears any open return request, sets the book back to Available and notifies the member
+- Approving a request checks that the book is still available, so the same book cannot be issued twice
 
----
+**Dashboards (clickable)**
+- Each role has its own dashboard, and the cards and book titles are links
+- Head Librarian and Helper cards open the catalog or transaction list already filtered (for example Available, Issued or Overdue books)
 
-# 🚀 Features
+**Catalog**
+- Live AJAX search by title, author, publisher, category or accession number
+- Filters for category and status, with sorting and pagination that keep the filters applied
+- Rack and shelf location, donor and acquisition tracking
+- Bulk import of books from an Excel file
 
-## 👤 Authentication
+**Members and staff**
+- Staff can view members, activate or deactivate accounts and reset a member's password
+- Both Head Librarian and Library Helper have these member-management tools
+- Profile editing with employee information, department and designation
 
-- Secure Login
-- User Registration
-- Password Reset
-- Password Change
-- Profile Editing
-- Employee Information
-- Department & Designation Support
+**Notifications**
+- In-app notification center for requests, approvals, pickups, issues, returns and recommendations
+- Email reminders for books that are due soon or overdue, sent by staff from the Administration page
 
----
-
-## 🔐 Role Based Access
-
-### 👑 Head Librarian
-
-- Full administrative access
-- Manage Books
-- Manage Members
-- Import Books
-- View Reports
-- View Dashboard Analytics
-- Manage Recommendations
-- View Audit Logs
-- Manage Notifications
-
-### 📚 Library Helper
-
-- Approve Book Requests
-- Reject Book Requests
-- Confirm Book Collection
-- Approve Returns
-- Manage Transactions
-- Assist Members
-- Manage Book Circulation
-
-### 👨‍🎓 Member
-
-- Browse Catalog
-- Search Books
-- Request Books
-- View Issued Books
-- Request Returns
-- Recommend Books
-- Receive Notifications
-
----
-# 📚 Book Management
-
-The system maintains a comprehensive digital catalog of library resources.
-
-### Features
-
-- Add New Books
-- Edit Existing Books
-- Delete Books
-- View Book Details
-- Browse Complete Catalog
-- Search Books
-- Filter by Category
-- Track Availability
-- Rack / Shelf Location Management
-- Acquisition Tracking
-- Donor Management
+**Reports and administration**
+- Excel exports: books, members, issued books and overdue books
+- Audit log of important actions
+- Database backups: create, download and delete (available to both staff roles)
+- Dark and light theme
 
 ---
 
-## 📖 Book Information
+## User Roles and Permissions
 
-Each book stores detailed metadata including:
+| Action | Member | Library Helper | Head Librarian |
+|---|:---:|:---:|:---:|
+| Browse and search catalog | ✅ | ✅ | ✅ |
+| Request a book / request a return | ✅ | | |
+| Recommend a book | ✅ | | |
+| Approve or reject requests | | ✅ | ✅ |
+| Confirm collection, issue and return books | | ✅ | ✅ |
+| View members, reset passwords, activate or deactivate | | ✅ | ✅ |
+| Import books from Excel | | ✅ | ✅ |
+| Reports and exports | | ✅ | ✅ |
+| Backups and reminders (Administration) | | ✅ | ✅ |
+| Manage users | | | ✅ |
 
-- Accession Number
-- Serial Number
-- Title
-- Author
-- Publisher
-- Category
-- Publication Year
-- Number of Pages
-- Price
-- Volume Quantity
-- Acquisition Type
-- Donor Information
-- Rack Location
-- Remarks
-- Current Status
+> The exact permissions are enforced in `accounts/decorators.py` (`library_helper_required` allows both staff roles; `head_librarian_required` allows only the Head Librarian). Check that file if you change a role's access.
 
 ---
 
-## 📌 Book Status
-
-Books move through the following lifecycle:
-
-| Status | Description |
-|---------|-------------|
-| 📗 Available | Ready to be requested |
-| 📦 Pending Pickup | Approved but awaiting collection |
-| 📖 Issued | Collected by the member |
-| 🔧 Maintenance | Temporarily unavailable |
-| 📚 Archived | Removed from active circulation |
-
----
-
-# ⚡ AJAX Live Search
-
-The catalog supports dynamic searching using AJAX.
-
-### Features
-
-- Instant search results
-- No page refresh required
-- Search by:
-  - Title
-  - Author
-  - Publisher
-  - Category
-  - Accession Number
-- Fast user experience
-
----
-
-# 🌗 Theme Support
-
-The application includes built-in theme switching.
-
-### Available Themes
-
-- 🌞 Light Mode
-- 🌙 Dark Mode
-
-Theme preference is remembered for a consistent user experience.
-
----
-
-# 🔔 Notification System
-
-A centralized notification system keeps both staff and members informed about important events.
-
-### Notifications for Members
-
-- Book Request Approved
-- Ready for Pickup
-- Book Successfully Issued
-- Return Approved
-- General Library Updates
-
-### Notifications for Library Staff
-
-- New Book Request
-- Return Request Submitted
-- Recommendation Submitted
-
-Each notification contains:
-
-- Title
-- Description
-- Timestamp
-- Direct navigation link
-
----
-
-# 📊 Dashboard
-
-Each user role has a dedicated dashboard.
-
----
-
-## 👑 Head Librarian Dashboard
-
-Displays:
-
-- 📚 Total Books
-- ✅ Available Books
-- 📖 Issued Books
-- ⚠ Overdue Books
-- 👥 Total Members
-- 📈 Monthly Statistics
-- 📚 Recently Added Books
-- 🔄 Recent Transactions
-- 🏆 Top Borrowed Books
-- 📝 Recent Audit Activity
-
----
-
-## 📚 Library Helper Dashboard
-
-Provides quick operational access.
-
-Includes:
-
-- Member Count
-- Recently Added Books
-- Recent Transactions
-- Pending Requests
-- Quick Navigation Buttons
-
----
-
-## 👨‍🎓 Member Dashboard
-
-Members can view:
-
-- Books Currently Issued
-- Pending Pickup Requests
-- Pending Book Requests
-- Approved Requests
-- Rejected Requests
-- Recent Request History
-
----
-
-# 📥 Excel Import System
-
-Books can be imported in bulk using Microsoft Excel.
-
-Supported fields include:
-
-- Accession Number
-- Serial Number
-- Title
-- Author
-- Publisher
-- Category
-- Publication Year
-- Volume Quantity
-- Donor
-- Acquisition Type
-
-This significantly reduces manual data entry for large collections.
-
----
-
-# 📖 Book Recommendation System
-
-Members can recommend books that are unavailable in the library.
-
-### Recommendation Workflow
-
-Member Recommendation
-
-↓
-
-Head Librarian Review
-
-↓
-
-Approved / Rejected
-
-↓
-
-Recommendation History
-
----
-
-# 📊 Reports
-
-The system generates useful statistics for administrators.
-
-Reports include:
-
-- Books Issued This Month
-- Books Returned This Month
-- Newly Added Books
-- Overdue Books
-- Most Borrowed Books
-- Inventory Overview
-
----
-
-# 📝 Audit Logging
-
-Every important administrative action is recorded.
-
-Examples include:
-
-- Book Created
-- Book Updated
-- Book Deleted
-- Book Imported
-- Book Issued
-- Collection Confirmed
-- Return Approved
-- Member Management
-
-Audit logs include:
-
-- User
-- Action
-- Timestamp
-- Description
-
-This ensures complete traceability of system activity.
-# 🏗 System Architecture
-
-```mermaid
-flowchart LR
-
-Member --> Authentication
-LibraryHelper --> Authentication
-HeadLibrarian --> Authentication
-
-Authentication --> Dashboard
-
-Dashboard --> Books
-Dashboard --> Transactions
-Dashboard --> Notifications
-Dashboard --> Reports
-Dashboard --> Recommendations
-Dashboard --> Audit
-
-Books --> Database
-Transactions --> Database
-Notifications --> Database
-Recommendations --> Database
-Audit --> Database
-Reports --> Database
-```
-
----
-
-# 🔄 Book Circulation Workflow
+## Book Circulation Workflow
 
 ```mermaid
 flowchart TD
-
-A[Member Requests Book]
---> B[Library Helper Reviews]
-
-B -->|Reject| C[Request Rejected]
-
-B -->|Approve| D[Pending Pickup]
-
-D --> E[Member Collects Book]
-
-E --> F[Transaction Created]
-
-F --> G[Book Status → Issued]
-
-G --> H[Member Requests Return]
-
-H --> I[Library Helper Reviews Return]
-
-I -->|Approve| J[Returned]
-
-J --> K[Book Status → Available]
+A[Member requests book] --> B[Staff review request]
+B -->|Reject| C[Request rejected]
+B -->|Approve| D[Ready for pickup]
+D --> E[Staff confirm collection]
+E --> F[Book Issued]
+F --> G{How is it returned?}
+G -->|Member requests return| H[Staff approve return]
+G -->|Member brings it to the desk| I[Staff return directly]
+H --> J[Book Available]
+I --> J
 ```
+
+| Book status | Meaning |
+|---|---|
+| Available | Can be requested |
+| Pending Pickup | Approved, waiting for collection |
+| Issued | With a member |
+| Maintenance | Temporarily unavailable |
+| Archived | Removed from circulation |
 
 ---
 
-# 📂 Project Structure
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python, Django 6.0 |
+| Frontend | Django templates, Bootstrap 5, crispy-forms, vanilla JavaScript (AJAX), Flatpickr |
+| Database | SQLite |
+| Excel import and export | OpenPyXL |
+| PDF support | ReportLab |
+| Configuration | python-dotenv |
+| Hosting | PythonAnywhere |
+
+---
+
+## Project Structure
 
 ```text
 LibraryManagementSystem/
-
-├── accounts/
-├── administration/
-├── audit/
-├── book_requests/
-├── books/
-├── dashboard/
-├── donors/
-├── imports/
-├── notifications/
-├── recommendations/
-├── reports/
-├── transactions/
-│
-├── static/
-├── templates/
-├── media/
-│
-├── config/
+├── accounts/          Custom user model, roles, login, members, profiles
+├── administration/    Backups, reminders, user management
+├── audit/             Audit log
+├── book_requests/     Request, approval and collection workflow
+├── books/             Catalog, book detail, search and filters
+├── config/            Settings and root URLs
+├── dashboard/         Role-specific dashboards
+├── donors/            Donor records
+├── imports/           Excel book import
+├── notifications/     In-app notifications
+├── recommendations/   Member book recommendations
+├── reports/           Excel exports
+├── transactions/      Issue and return records
+├── static/            CSS and images
+├── templates/         HTML templates
 ├── manage.py
-├── requirements.txt
-└── README.md
+└── requirements.txt
 ```
 
 ---
 
-# 🛠 Technology Stack
-
-| Layer | Technology |
-|--------|------------|
-| Backend | Python |
-| Framework | Django |
-| Frontend | HTML5 |
-| Styling | Bootstrap 5 |
-| JavaScript | Vanilla JavaScript + AJAX |
-| Database | SQLite |
-| Date Picker | Flatpickr |
-| Authentication | Django Authentication |
-| Deployment | PythonAnywhere |
-| Version Control | Git & GitHub |
-
----
-
-# ⚙ Installation
-
-## Clone Repository
+## Local Setup
 
 ```bash
 git clone https://github.com/Kaustubh-Kushaagra/LibraryManagementSystem.git
-
 cd LibraryManagementSystem
-```
 
----
-
-## Create Virtual Environment
-
-Windows
-
-```bash
 python -m venv venv
+# Windows:  venv\Scripts\activate
+# Linux/Mac: source venv/bin/activate
 
-venv\Scripts\activate
-```
-
-Linux
-
-```bash
-python3 -m venv venv
-
-source venv/bin/activate
-```
-
----
-
-## Install Requirements
-
-```bash
 pip install -r requirements.txt
 ```
+
+Create a `.env` file in the project root (see below), then:
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000. The home URL redirects to the login page.
+
+> `DEBUG` is set to `False` in `config/settings.py`. For local development, temporarily set it to `True` so that static files are served by `runserver`. Do not commit that change.
 
 ---
 
 ## Environment Variables
 
-Create a `.env` file in the project root.
-
-Example:
+Settings are read from a `.env` file in the project root. This file is **not** committed to Git.
 
 ```env
-SECRET_KEY=your-secret-key
-
-DEBUG=True
-
-EMAIL_HOST=
-
-EMAIL_PORT=
-
-EMAIL_HOST_USER=
-
-EMAIL_HOST_PASSWORD=
-
-DEFAULT_FROM_EMAIL=
+SECRET_KEY=your-long-random-secret-key
+EMAIL_HOST=smtp.example.com
+EMAIL_HOST_USER=your-email@example.com
+EMAIL_HOST_PASSWORD=your-email-password-or-app-password
 ```
 
----
+- `SECRET_KEY` is **required**. The app will not start without it.
+- The email settings are only needed for the due-date and overdue reminder emails. Mail is sent over SMTP on port 587 with TLS.
 
-## Apply Migrations
+Generate a new secret key with:
 
 ```bash
-python manage.py migrate
+python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
 ---
 
-## Create Superuser
+## Deploying to PythonAnywhere
 
-```bash
-python manage.py createsuperuser
-```
+Updating the live site without losing data:
 
----
+1. **Back up the database** before every update:
+   ```bash
+   cd ~/LibraryManagementSystem
+   cp db.sqlite3 ~/db_backup_$(date +%F).sqlite3
+   ```
+2. Check that the server copy has no local edits: `git status` should say the working tree is clean. If it doesn't, stop and sort that out first.
+3. Make sure `.env` contains `SECRET_KEY` **before** pulling or reloading.
+4. Pull the new code: `git pull`
+5. If the update changed models, run `python manage.py migrate`. If static files changed, run `python manage.py collectstatic`.
+6. Click **Reload** on the PythonAnywhere **Web** tab.
+7. Log in as each role and check that the data and dashboards look right.
 
-## Collect Static Files
+To roll back the data, copy the backup file over `db.sqlite3` and reload.
 
-```bash
-python manage.py collectstatic
-```
-
----
-
-## Run Development Server
-
-```bash
-python manage.py runserver
-```
+`db.sqlite3`, `.env`, `media/` and `staticfiles/` are in `.gitignore`, so a `git pull` never overwrites live data.
 
 ---
 
-# 🌐 Deployment
+## Security Notes
 
-The project is deployed using **PythonAnywhere**.
-
-Deployment includes:
-
-- Virtual Environment
-- Static Files
-- Database
-- Environment Variables
-- WSGI Configuration
+- Secrets live in `.env`, never in the repository.
+- Member-management actions (including password reset) are restricted to staff accounts.
+- The secret key used in the project's early commits has been replaced. If you fork this repository, generate your own key.
+- Backups contain all user data. Only staff accounts can download them, so give staff roles only to trusted people.
 
 ---
 
-# 📸 Screenshots
+## Known Limitations and Future Work
 
-> Replace these placeholders with actual screenshots.
-
-## Login Page
-
-```
-screenshots/login.png
-```
-
----
-
-## Head Librarian Dashboard
-
-```
-screenshots/dashboard_admin.png
-```
+- Some actions (return, collect, activate or deactivate) use plain links rather than POST forms; moving them to POST with CSRF protection would be safer
+- A dedicated "Issued Books" page for staff, with a Return button on every row
+- Automated tests
+- Fine calculation for late returns
+- Barcode or QR code scanning
+- Switching from SQLite to a server database for heavier use
 
 ---
 
-## Library Helper Dashboard
+## Author
 
-```
-screenshots/dashboard_helper.png
-```
+**Kaustubh Kushaagra**, B.Tech CSE, ITER, SOA University, Bhubaneswar
+Built during the internship at SCCL's Mines Vocational Training Center, Naini Area (13 July to 14 August 2026).
 
----
-
-## Member Dashboard
-
-```
-screenshots/dashboard_member.png
-```
-
----
-
-## Book Catalog
-
-```
-screenshots/catalog.png
-```
-
----
-
-## Book Detail
-
-```
-screenshots/book_detail.png
-```
-
----
-
-## Pending Requests
-
-```
-screenshots/pending_requests.png
-```
-
----
-
-## Notifications
-
-```
-screenshots/notifications.png
-```
-
----
-
-## Reports
-
-```
-screenshots/reports.png
-```
-
----
-
-# 🎯 Key Modules
-
-✅ Authentication
-
-✅ Book Management
-
-✅ Transactions
-
-✅ Book Requests
-
-✅ Notifications
-
-✅ Dashboard
-
-✅ Recommendations
-
-✅ Reports
-
-✅ Audit Logging
-
-✅ Excel Import
-
----
-
-# 🔮 Future Enhancements
-
-- Barcode Scanner Support
-- QR Code Integration
-- Email Due Date Reminders
-- SMS Notifications
-- PDF Report Generation
-- REST API
-- Mobile Application
-- Multi-Branch Library Support
-- Fine Calculation Module
-- Book Reservation Queue
-
----
-
-# 🤝 Contributing
-
-Contributions, feature requests and suggestions are welcome.
-
-To contribute:
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push your branch
-5. Open a Pull Request
-
----
-
-# 👨‍💻 Author
-
-**Kaustubh Kushaagra**
-
-GitHub
-
-https://github.com/Kaustubh-Kushaagra
-
----
-
-# 📄 License
+GitHub: https://github.com/Kaustubh-Kushaagra
 
 This project was developed for educational and organizational use.
-
-Feel free to modify and extend it according to your requirements.
-
----
-
-# ⭐ Support
-
-If you found this project useful, consider giving the repository a ⭐ on GitHub.
-
-It helps others discover the project and motivates further development.
-
----
-
-<div align="center">
-
-### 📚 Happy Reading!
-
-Made with ❤️ using Django
-
-</div>
