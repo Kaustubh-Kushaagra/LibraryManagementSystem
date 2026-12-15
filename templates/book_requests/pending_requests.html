@@ -1,146 +1,101 @@
-{% extends "base.html" %}
-
-{% block title %}
-Book Requests
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %} Book Requests {% endblock %} {%
+block content %}
 
 <div class="container py-4">
+  <h2 class="mb-4">📚 Book Requests</h2>
 
-    <h2 class="mb-4">
-        📚 Book Requests
-    </h2>
+  {% if requests %} {% for request in requests %}
 
-    {% if requests %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h4>{{ request.book.title }}</h4>
 
-        {% for request in requests %}
+      <p class="mb-1">
+        <strong>Accession Number:</strong>
+        {{ request.book.accession_number }}
+      </p>
 
-        <div class="card shadow-sm mb-3">
+      <p class="mb-1">
+        <strong>Requested By:</strong>
+        {{ request.member.get_full_name|default:request.member.username }}
+      </p>
 
-            <div class="card-body">
+      <p class="mb-3">
+        <strong>Requested On:</strong>
+        {{ request.requested_at|date:"d M Y H:i" }}
+      </p>
 
-                <h4>
-                    {{ request.book.title }}
-                </h4>
+      <p class="mb-3">
+        <strong>Status:</strong>
 
-                <p class="mb-1">
-                    <strong>Accession Number:</strong>
-                    {{ request.book.accession_number }}
-                </p>
+        {% if request.status == "Pending" %}
 
-                <p class="mb-1">
-                    <strong>Requested By:</strong>
-                    {{ request.member.get_full_name|default:request.member.username }}
-                </p>
+        <span class="badge bg-warning text-dark"> Pending </span>
 
-                <p class="mb-3">
-                    <strong>Requested On:</strong>
-                    {{ request.requested_at|date:"d M Y H:i" }}
-                </p>
+        {% elif request.status == "Ready for Pickup" %}
 
-                <p class="mb-3">
+        <span class="badge bg-info"> Ready for Pickup </span>
 
-    <strong>Status:</strong>
+        {% elif request.status == "Collected" %}
 
-    {% if request.status == "Pending" %}
+        <span class="badge bg-success"> Collected </span>
 
-        <span class="badge bg-warning text-dark">
+        {% elif request.status == "Rejected" %}
 
-            Pending
+        <span class="badge bg-danger"> Rejected </span>
 
-        </span>
+        {% endif %}
+      </p>
 
-    {% elif request.status == "Ready for Pickup" %}
+      {% if request.status == "Pending" %}
 
-        <span class="badge bg-info">
+      <a href="{% url 'approve_request' request.id %}" class="btn btn-success">
+        ✅ Approve &amp; Set Pickup
+      </a>
 
-            Ready for Pickup
+      <form
+        method="post"
+        action="{% url 'issue_now' request.id %}"
+        class="d-inline"
+        onsubmit="return confirm('Issue this book to the member right now?');"
+      >
+        {% csrf_token %}
 
-        </span>
+        <button type="submit" class="btn btn-primary">
+          📖 Approve &amp; Issue Now
+        </button>
+      </form>
 
-    {% elif request.status == "Collected" %}
+      <a href="{% url 'reject_request' request.id %}" class="btn btn-danger">
+        ❌ Reject
+      </a>
 
-        <span class="badge bg-success">
+      {% elif request.status == "Ready for Pickup" %}
 
-            Collected
+      <a
+        href="{% url 'confirm_collection' request.id %}"
+        class="btn btn-primary"
+      >
+        📚 Confirm Collection
+      </a>
 
-        </span>
+      {% elif request.status == "Collected" %}
 
-    {% elif request.status == "Rejected" %}
+      <span class="badge bg-success fs-6"> ✅ Book Collected </span>
 
-        <span class="badge bg-danger">
+      {% elif request.status == "Rejected" %}
 
-            Rejected
+      <span class="badge bg-danger fs-6"> ❌ Rejected </span>
 
-        </span>
+      {% endif %}
+    </div>
+  </div>
 
-    {% endif %}
+  {% endfor %} {% else %}
 
-</p>
+  <div class="alert alert-success">🎉 No pending requests.</div>
 
-                {% if request.status == "Pending" %}
-
-<a
-    href="{% url 'approve_request' request.id %}"
-    class="btn btn-success">
-
-    ✅ Approve
-
-</a>
-
-<a
-    href="{% url 'reject_request' request.id %}"
-    class="btn btn-danger">
-
-    ❌ Reject
-
-</a>
-
-{% elif request.status == "Ready for Pickup" %}
-
-<a
-    href="{% url 'confirm_collection' request.id %}"
-    class="btn btn-primary">
-
-    📚 Confirm Collection
-
-</a>
-
-{% elif request.status == "Collected" %}
-
-<span class="badge bg-success fs-6">
-
-    ✅ Book Collected
-
-</span>
-
-{% elif request.status == "Rejected" %}
-
-<span class="badge bg-danger fs-6">
-
-    ❌ Rejected
-
-</span>
-
-{% endif %}
-
-            </div>
-
-        </div>
-
-        {% endfor %}
-
-    {% else %}
-
-        <div class="alert alert-success">
-
-            🎉 No pending requests.
-
-        </div>
-
-    {% endif %}
-
+  {% endif %}
 </div>
 
 {% endblock %}

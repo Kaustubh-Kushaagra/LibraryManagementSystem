@@ -246,6 +246,63 @@ def confirm_collection(request, request_id):
             "book_request": book_request,
         },
     )
+@login_required
+@library_helper_required
+def issue_now(request, request_id):
+    """Approve a pending request and hand the book over immediately."""
+
+    if request.method != "POST":
+        return redirect("pending_requests")
+
+    book_request = get_object_or_404(
+        BookRequest,
+        id=request_id,
+        status=BookRequest.PENDING,
+    )
+
+    book = book_request.book
+
+    if book.status != LibraryItem.AVAILABLE:
+        messages.error(request, "This book is no longer available.")
+        return redirect("pending_requests")
+
+    transaction = Transaction.objects.create(
+        member=book_request.member,
+        book=book,
+        status=Transaction.ISSUED,
+        issued_at=timezone.now(),
+        due_date=timezone.now().date() + timedelta(days=14),
+        remarks="Issued immediately on request.",
+    )
+
+    book.status = LibraryItem.ISSUED
+    book.save(update_fields=["status"])
+
+    book_request.status = BookRequest.COLLECTED
+    book_request.approved_by = request.user
+    book_request.transaction = transaction
+    book_request.save()
+
+    create_notification(
+        user=book_request.member,
+        title="📖 Book Issued",
+        message=(
+            f"Your request for '{book.title}' was approved and the book "
+            f"has been issued to you. Please return it by "
+            f"{transaction.due_date}."
+        ),
+        link=reverse("my_books"),
+    )
+
+    log_action(
+        request.user,
+        "Issue Now",
+        f"{book.title} issued immediately to "
+        f"{book_request.member.get_full_name() or book_request.member.username}",
+    )
+
+    messages.success(request, "Request approved and book issued.")
+    return redirect("pending_requests")
 
 @login_required
 @library_helper_required
