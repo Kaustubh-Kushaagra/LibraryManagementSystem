@@ -234,7 +234,7 @@ def import_books(excel_file):
                 "pages",
             ),
 
-            price=row_data["Rate in Rs."],
+            price=get_value(row_data, "price"),
 
             volume_qty=(
                 get_value(
