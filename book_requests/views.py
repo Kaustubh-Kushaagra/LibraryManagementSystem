@@ -120,6 +120,7 @@ def approve_request(request, request_id):
     book_request = get_object_or_404(
         BookRequest,
         id=request_id,
+        status=BookRequest.PENDING,
     )
 
     if request.method == "POST":
@@ -127,6 +128,10 @@ def approve_request(request, request_id):
         form = ApproveRequestForm(request.POST)
 
         if form.is_valid():
+            
+            if book_request.book.status != LibraryItem.AVAILABLE:
+                messages.error(request, "This book is no longer available.")
+                return redirect("pending_requests")
 
             book_request.pickup_date = form.cleaned_data["pickup_date"]
 
@@ -201,6 +206,9 @@ def confirm_collection(request, request_id):
         transaction.issued_at = timezone.now()
         transaction.due_date = timezone.now().date() + timedelta(days=14)
         transaction.save()
+
+        book_request.status = BookRequest.COLLECTED
+        book_request.save(update_fields=["status"])
 
         book = transaction.book
         book.status = LibraryItem.ISSUED
