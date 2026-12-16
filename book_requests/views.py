@@ -65,7 +65,7 @@ def request_book(request, accession_number):
         ]
     )
 
-        request_title = "📩 New Book Request"
+    request_title = "📩 New Book Request"
     request_message = (
         f"{request.user.get_full_name() or request.user.username} "
         f"requested '{book.title}'."
@@ -88,6 +88,15 @@ def request_book(request, accession_number):
         title=request_title,
         message=request_message,
         link=reverse("pending_requests"),
+    )
+    messages.success(
+        request,
+        "Your request has been sent to the librarian.",
+    )
+
+    return redirect(
+        "book_detail",
+        accession_number=accession_number,
     )
 
 
