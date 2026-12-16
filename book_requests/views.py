@@ -43,7 +43,7 @@ def request_book(request, accession_number):
     if already_requested:
         messages.warning(
             request,
-            "You have already requested this book.",
+            "Your request for this book has already been sent.",
         )
         return redirect(
             "book_detail",
